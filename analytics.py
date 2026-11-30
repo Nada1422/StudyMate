@@ -1,5 +1,5 @@
 import pandas as pd
-
+from database import get_study_sessions, get_tasks
 
 def get_total_hours(sessions_df):
     if sessions_df is None or len(sessions_df) == 0:
@@ -71,7 +71,21 @@ def get_study_trend(sessions_df):
     trend = df.groupby("date", as_index=False)["hours"].sum()
     return trend.sort_values(by="date", ascending=True)
 
+def load_analytics_data():
+    sessions = get_study_sessions()
+    tasks = get_tasks()
 
+    sessions_df = pd.DataFrame(sessions)
+
+    tasks_df = pd.DataFrame(
+        tasks,
+        columns=[
+            "id", "title", "description", "subject_id",
+            "code", "subject", "deadline", "priority", "status"
+        ]
+    )
+
+    return sessions_df, tasks_df
 
 if __name__ == "__main__":
     sample_sessions = pd.DataFrame([
