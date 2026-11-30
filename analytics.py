@@ -1,0 +1,103 @@
+import pandas as pd
+from database import get_study_sessions, get_tasks
+
+def get_total_hours(sessions_df):
+    if sessions_df is None or len(sessions_df) == 0:
+        return 0.0
+
+    if not isinstance(sessions_df, pd.DataFrame):
+        sessions_df = pd.DataFrame(sessions_df)
+
+    if "hours" not in sessions_df.columns:
+        return 0.0
+
+    hours = pd.to_numeric(sessions_df["hours"], errors="coerce").fillna(0.0)
+    return float(hours.sum())
+
+
+
+
+def get_hours_by_subject(sessions_df):
+    if sessions_df is None or len(sessions_df) == 0:
+        return pd.DataFrame(columns=["subject", "hours"])
+
+    if not isinstance(sessions_df, pd.DataFrame):
+        sessions_df = pd.DataFrame(sessions_df)
+
+    if "subject" not in sessions_df.columns or "hours" not in sessions_df.columns:
+        return pd.DataFrame(columns=["subject", "hours"])
+
+    df = sessions_df.copy()
+    df["hours"] = pd.to_numeric(df["hours"], errors="coerce").fillna(0.0)
+    grouped = df.groupby("subject", as_index=False)["hours"].sum()
+    return grouped.sort_values(by="hours", ascending=False)
+
+
+
+
+def get_completion_rate(tasks_df):
+    if tasks_df is None or len(tasks_df) == 0:
+        return 0.0
+
+    if not isinstance(tasks_df, pd.DataFrame):
+        tasks_df = pd.DataFrame(tasks_df)
+
+    if "status" not in tasks_df.columns:
+        return 0.0
+
+    statuses = tasks_df["status"].astype(str).str.strip().str.lower()
+    completed_count = statuses.isin(["completed", "done"]).sum()
+    total_count = len(tasks_df)
+    return round((completed_count / total_count) * 100, 1)
+
+
+
+
+def get_study_trend(sessions_df):
+    if sessions_df is None or len(sessions_df) == 0:
+        return pd.DataFrame(columns=["date", "hours"])
+
+    if not isinstance(sessions_df, pd.DataFrame):
+        sessions_df = pd.DataFrame(sessions_df)
+
+    if "date" not in sessions_df.columns or "hours" not in sessions_df.columns:
+        return pd.DataFrame(columns=["date", "hours"])
+
+    df = sessions_df.copy()
+    df["date"] = pd.to_datetime(df["date"], errors="coerce").dt.date
+    df = df.dropna(subset=["date"])
+    df["hours"] = pd.to_numeric(df["hours"], errors="coerce").fillna(0.0)
+
+    trend = df.groupby("date", as_index=False)["hours"].sum()
+    return trend.sort_values(by="date", ascending=True)
+
+def load_analytics_data():
+    sessions = get_study_sessions()
+    tasks = get_tasks()
+
+    sessions_df = pd.DataFrame(sessions)
+
+    tasks_df = pd.DataFrame(
+        tasks,
+        columns=[
+            "id", "title", "description", "subject_id",
+            "code", "subject", "deadline", "priority", "status"
+        ]
+    )
+
+    return sessions_df, tasks_df
+
+if __name__ == "__main__":
+    sample_sessions = pd.DataFrame([
+        {"subject": "Math", "hours": 2.0, "date": "2026-11-27"},
+        {"subject": "CS", "hours": 3.5, "date": "2026-11-28"},
+        {"subject": "Math", "hours": 1.5, "date": "2026-11-28"},
+    ])
+    print("Total hours:", get_total_hours(sample_sessions))
+    print(get_hours_by_subject(sample_sessions))
+    sample_tasks = pd.DataFrame([
+        {"title": "Task 1", "status": "Completed"},
+        {"title": "Task 2", "status": "Pending"},
+    ])
+    print("Completion rate (%):", get_completion_rate(sample_tasks))
+    print(get_study_trend(sample_sessions))

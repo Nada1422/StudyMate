@@ -49,6 +49,19 @@ def init_db():
             )
         """)
 
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS study_sessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                subject_id INTEGER NOT NULL,
+                hours REAL NOT NULL CHECK(hours > 0),
+                date TEXT NOT NULL,
+
+                FOREIGN KEY (subject_id)
+                    REFERENCES subjects(id)
+                    ON DELETE RESTRICT
+            )
+        """)
+
 
 # =========================
 # SUBJECT MANAGEMENT
@@ -273,3 +286,64 @@ def delete_task(task_id):
             return False, "Task not found."
 
     return True, "Task deleted successfully!"
+
+
+# =========================
+# STUDY SESSIONS MANAGEMENT
+# =========================
+
+def add_study_session(subject_id, hours, date):
+    try:
+        hours = float(hours)
+
+        if hours <= 0:
+            return False, "Hours must be greater than zero."
+
+        if not date:
+            return False, "Date is required."
+
+        with get_connection() as conn:
+            conn.execute(
+                """
+                INSERT INTO study_sessions
+                (subject_id, hours, date)
+                VALUES (?, ?, ?)
+                """,
+                (subject_id, hours, date)
+            )
+
+        return True, "Study session added successfully!"
+
+    except (ValueError, TypeError):
+        return False, "Invalid hours value."
+
+    except sqlite3.IntegrityError:
+        return False, "Invalid subject or session data."
+
+
+def get_study_sessions():
+    with get_connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT
+                subjects.name AS subject,
+                study_sessions.hours AS hours,
+                study_sessions.date AS date
+
+            FROM study_sessions
+
+            JOIN subjects
+                ON study_sessions.subject_id = subjects.id
+
+            ORDER BY study_sessions.date ASC
+            """
+        ).fetchall()
+
+    return [
+        {
+            "subject": row[0],
+            "hours": row[1],
+            "date": row[2]
+        }
+        for row in rows
+    ]

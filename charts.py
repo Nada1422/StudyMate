@@ -1,0 +1,59 @@
+import plotly.express as px
+
+
+def plot_hours_by_subject(hours_df):
+    if hours_df is None or hours_df.empty:
+        return None
+
+    fig = px.bar(
+        hours_df,
+        x="subject",
+        y="hours",
+        title="Study Hours by Subject",
+        labels={
+            "subject": "Subject",
+            "hours": "Study Hours"
+        }
+    )
+
+    return fig
+
+
+def plot_study_trend(trend_df):
+    if trend_df is None or trend_df.empty:
+        return None
+
+    fig = px.line(
+        trend_df,
+        x="date",
+        y="hours",
+        title="Daily Study Hours Trend",
+        markers=True,
+        labels={
+            "date": "Date",
+            "hours": "Study Hours"
+        }
+    )
+
+    return fig
+
+
+def plot_task_status(tasks_df):
+    if tasks_df is None or tasks_df.empty:
+        return None
+
+    if "status" not in tasks_df.columns:
+        return None
+
+    status_counts = tasks_df["status"].value_counts().reset_index()
+    status_counts.columns = ["status", "count"]
+
+    fig = px.pie(
+        status_counts,
+        names="status",
+        values="count",
+        title="Tasks Completion Status",
+        hole=0.4
+    )
+
+    return fig
