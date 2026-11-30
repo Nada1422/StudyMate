@@ -48,7 +48,8 @@ def init_db():
                     ON DELETE RESTRICT
             )
         """)
-conn.execute("""
+
+        conn.execute("""
             CREATE TABLE IF NOT EXISTS study_sessions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 subject_id INTEGER NOT NULL,
@@ -60,6 +61,7 @@ conn.execute("""
                     ON DELETE RESTRICT
             )
         """)
+
 
 # =========================
 # SUBJECT MANAGEMENT
