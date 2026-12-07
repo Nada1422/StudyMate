@@ -5,6 +5,7 @@ from notifications import get_notifications
 from progress_tracker import calculate_progress
 import subject_management
 import task_management
+import planner
 
 
 from analytics import (
@@ -38,7 +39,8 @@ page = st.sidebar.selectbox(
     [
         "Home",
         "Subject Management",
-        "Task Management"
+        "Task Management"  ,
+        "Study Planner"
     ]
 )
 
@@ -99,3 +101,6 @@ elif page == "Subject Management":
 
 elif page == "Task Management":
     task_management.show() 
+    
+elif page == "Study Planner":
+    planner.show()
