@@ -2,3 +2,11 @@
 __pycache__/
 *.pyc
 .streamlit/secrets.toml
+
+# Local account and private study data
+.studymate_data/
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+.pytest_cache/
