@@ -1,4 +1,5 @@
 import plotly.express as px
+import pandas as pd
 
 
 def plot_hours_by_subject(hours_df):
@@ -54,6 +55,28 @@ def plot_task_status(tasks_df):
         values="count",
         title="Tasks Completion Status",
         hole=0.4
+    )
+
+    return fig
+
+def plot_study_consistency(consistency_data):
+    if not consistency_data:
+        return None
+
+    consistency_df = pd.DataFrame({
+        "Day Type": ["Study Days", "Missed Days"],
+        "Days": [
+            consistency_data["study_days"],
+            consistency_data["missed_days"]
+        ]
+    })
+
+    fig = px.bar(
+        consistency_df,
+        x="Day Type",
+        y="Days",
+        title="Study Consistency",
+        text="Days"
     )
 
     return fig
