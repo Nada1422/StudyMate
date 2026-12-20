@@ -80,3 +80,25 @@ def plot_study_consistency(consistency_data):
     )
 
     return fig
+def plot_weekly_study_hours(weekly_df):
+    if weekly_df is None or weekly_df.empty:
+        return None
+
+    fig = px.bar(
+        weekly_df,
+        x="week_start",
+        y="hours",
+        title="Weekly Study Hours",
+        labels={
+            "week_start": "Week Starting",
+            "hours": "Study Hours"
+        },
+        text="hours"
+    )
+
+    fig.update_layout(
+        xaxis_title="Week",
+        yaxis_title="Total Study Hours"
+    )
+
+    return fig

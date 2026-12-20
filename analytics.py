@@ -71,6 +71,42 @@ def get_study_trend(sessions_df):
     trend = df.groupby("date", as_index=False)["hours"].sum()
     return trend.sort_values(by="date", ascending=True)
 
+
+
+def get_weekly_study_hours(sessions_df):
+    if sessions_df is None or len(sessions_df) == 0:
+        return pd.DataFrame(columns=["week_start", "hours"])
+
+    if not isinstance(sessions_df, pd.DataFrame):
+        sessions_df = pd.DataFrame(sessions_df)
+
+    if "date" not in sessions_df.columns or "hours" not in sessions_df.columns:
+        return pd.DataFrame(columns=["week_start", "hours"])
+
+    df = sessions_df.copy()
+
+    df["date"] = pd.to_datetime(df["date"], errors="coerce")
+    df = df.dropna(subset=["date"])
+
+    df["hours"] = pd.to_numeric(
+        df["hours"], errors="coerce"
+    ).fillna(0.0)
+
+    # Get the Monday of each week
+    df["week_start"] = (
+        df["date"].dt.to_period("W-SUN").dt.start_time
+    )
+
+    weekly_data = df.groupby(
+        "week_start", as_index=False
+    )["hours"].sum()
+
+    weekly_data["week_start"] = weekly_data["week_start"].dt.date
+
+    return weekly_data.sort_values("week_start")
+
+
+
 def load_analytics_data():
     sessions = get_study_sessions()
     tasks = get_tasks()
@@ -160,5 +196,9 @@ if __name__ == "__main__":
     ])
     print("Completion rate (%):", get_completion_rate(sample_tasks))
     print(get_study_trend(sample_sessions))
+
     print("Study Consistency:")
-    print(get_study_consistency(sample_sessions))    
+    print(get_study_consistency(sample_sessions))
+
+    print("Weekly Study Hours:")
+    print(get_weekly_study_hours(sample_sessions))
