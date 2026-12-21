@@ -1,11 +1,13 @@
 import streamlit as st
 
-from database import init_db, get_tasks
+from database import init_db, get_tasks, user_database
+from auth import AUTH_SESSION_KEY, init_auth_db
+from auth_ui import show_auth, show_account_sidebar
 from notifications import get_notifications
 from progress_tracker import calculate_progress
 import subject_management
 import task_management
-import planner_page
+import planner
 import analytics_page
 
 
@@ -15,7 +17,13 @@ st.set_page_config(
     layout="wide"
 )
 
-init_db()
+init_auth_db()
+user = st.session_state.get(AUTH_SESSION_KEY)
+if not user:
+    show_auth()
+    st.stop()
+
+show_account_sidebar(user)
 
 
 def show_home():
@@ -51,12 +59,25 @@ PAGES = {
     "Home": show_home,
     "Subject Management": subject_management.show,
     "Task Management": task_management.show,
-    "Study Planner": planner_page.show,
+    "Study Planner": planner.show,
     "Analytics": analytics_page.show,
 }
 
-st.title("📚 StudyMate")
-st.subheader("Your personal study planner")
+# Optional page: it appears automatically once the task-export feature
+# (task_export_page.py) is merged into main.
+try:
+    import task_export_page
+except ImportError:
+    pass
+else:
+    PAGES["Export Tasks"] = task_export_page.show
 
-page = st.sidebar.selectbox("Navigation", list(PAGES.keys()))
-PAGES[page]()
+
+# All features run against the signed-in account's own database.
+with user_database(user["id"]):
+    init_db()
+    st.title("📚 StudyMate")
+    st.subheader("Your personal study planner")
+
+    page = st.sidebar.selectbox("Navigation", list(PAGES.keys()))
+    PAGES[page]()

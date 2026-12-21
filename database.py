@@ -1,12 +1,31 @@
 import sqlite3
 from contextlib import contextmanager
+from contextvars import ContextVar
 
-DB_NAME = "studymate.db"
+from auth import user_database_path
+from streamlit.runtime.scriptrunner import get_script_run_ctx
+
+DB_NAME = "studymate.db"  # Legacy data / CLI and existing isolated tests only.
+_active_db = ContextVar("studymate_active_db", default=None)
+
+
+@contextmanager
+def user_database(user_id):
+    """Scope existing CRUD functions to this signed-in user's own SQLite file."""
+    token = _active_db.set(str(user_database_path(user_id)))
+    try:
+        yield
+    finally:
+        _active_db.reset(token)
 
 
 @contextmanager
 def get_connection():
-    conn = sqlite3.connect(DB_NAME)
+    active_path = _active_db.get()
+    # Never fall back to the legacy shared file in a Streamlit callback.
+    if active_path is None and get_script_run_ctx(suppress_warning=True) is not None:
+        raise RuntimeError("Sign in to access your study database.")
+    conn = sqlite3.connect(active_path or DB_NAME)
     try:
         conn.execute("PRAGMA foreign_keys = ON")
         with conn:
