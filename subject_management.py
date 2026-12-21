@@ -1,5 +1,7 @@
 
 import streamlit as st
+from auth import AUTH_SESSION_KEY
+from database import user_database
 
 from database import (
     add_subject,
@@ -56,7 +58,13 @@ def confirm_deletion(subject_id, code, name):
 @st.dialog("Confirm Deletion")
 def deletion_dialog(subject_id, code, name):
 
-    confirm_deletion(subject_id, code, name)
+    # Streamlit dialogs can rerun independently of app.py.
+    user = st.session_state.get(AUTH_SESSION_KEY)
+    if not user:
+        st.error("Please sign in again.")
+        st.stop()
+    with user_database(user["id"]):
+        confirm_deletion(subject_id, code, name)
 
 
 def show():
