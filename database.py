@@ -1,4 +1,6 @@
 import sqlite3
+import math
+from datetime import date
 from contextlib import contextmanager
 from contextvars import ContextVar
 
@@ -85,6 +87,29 @@ def init_db():
 # =========================
 # SUBJECT MANAGEMENT
 # =========================
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS planner_tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                subject TEXT NOT NULL,
+                priority TEXT NOT NULL
+                    CHECK(priority IN ('High', 'Medium', 'Low')),
+                hours REAL NOT NULL CHECK(hours > 0)
+            )
+        """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS rescheduled_sessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                planner_task_id INTEGER NOT NULL,
+                new_date TEXT NOT NULL,
+                hours REAL NOT NULL CHECK(hours > 0),
+                FOREIGN KEY (planner_task_id)
+                    REFERENCES planner_tasks(id)
+                    ON DELETE CASCADE
+            )
+        """)
 
 def add_subject(code, name):
     code = code.strip().upper()
@@ -363,6 +388,124 @@ def get_study_sessions():
             "subject": row[0],
             "hours": row[1],
             "date": row[2]
+        }
+        for row in rows
+    ]
+
+# =========================
+# PLANNER TASKS
+# =========================
+
+def add_planner_task(name, subject, priority, hours):
+    name = str(name).strip()
+    subject = str(subject).strip()
+    priority = str(priority).strip().title()
+
+    try:
+        hours = float(hours)
+    except (ValueError, TypeError):
+        return False, "Invalid study hours."
+
+    if not name or not subject:
+        return False, "Task name and subject are required."
+
+    if priority not in ("High", "Medium", "Low"):
+        return False, "Invalid priority."
+
+    if not math.isfinite(hours) or hours <= 0:
+        return False, "Study hours must be greater than zero."
+
+    with get_connection() as conn:
+        conn.execute(
+            """
+            INSERT INTO planner_tasks
+            (name, subject, priority, hours)
+            VALUES (?, ?, ?, ?)
+            """,
+            (name, subject, priority, hours)
+        )
+
+    return True, "Planner task saved successfully."
+
+
+def get_planner_tasks():
+    with get_connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT id, name, subject, priority, hours
+            FROM planner_tasks
+            ORDER BY id
+            """
+        ).fetchall()
+
+    return [
+        {
+            "id": row[0],
+            "name": row[1],
+            "subject": row[2],
+            "priority": row[3],
+            "hours": row[4]
+        }
+        for row in rows
+    ]
+
+# =========================
+# RESCHEDULED SESSIONS
+# =========================
+
+def add_rescheduled_session(planner_task_id, new_date, hours):
+    try:
+        hours = float(hours)
+        new_date = date.fromisoformat(
+            str(new_date)
+        ).isoformat()
+    except (ValueError, TypeError):
+        return False, "Invalid date or hours."
+
+    if not math.isfinite(hours) or hours <= 0:
+        return False, "Hours must be greater than zero."
+
+    try:
+        with get_connection() as conn:
+            conn.execute(
+                """
+                INSERT INTO rescheduled_sessions
+                (planner_task_id, new_date, hours)
+                VALUES (?, ?, ?)
+                """,
+                (planner_task_id, new_date, hours)
+            )
+    except sqlite3.IntegrityError:
+        return False, "Planner task not found."
+
+    return True, "Rescheduled session saved successfully."
+
+def get_rescheduled_sessions():
+    with get_connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT
+                r.id,
+                r.planner_task_id,
+                p.name,
+                p.subject,
+                r.new_date,
+                r.hours
+            FROM rescheduled_sessions AS r
+            JOIN planner_tasks AS p
+                ON p.id = r.planner_task_id
+            ORDER BY r.new_date, r.id
+            """
+        ).fetchall()
+
+    return [
+        {
+            "id": row[0],
+            "planner_task_id": row[1],
+            "name": row[2],
+            "subject": row[3],
+            "date": row[4],
+            "hours": row[5]
         }
         for row in rows
     ]
