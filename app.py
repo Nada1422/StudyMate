@@ -34,14 +34,9 @@ PAGES = {
     "Analytics": analytics_page.show,
 }
 
-# Optional page: it appears automatically once the task-export feature
-# (task_export_page.py) is merged into main.
-try:
-    import task_export_page
-except ImportError:
-    pass
-else:
-    PAGES["Export Tasks"] = task_export_page.show
+# Note: "Export Tasks" is a separate Streamlit page (pages/Export_Tasks.py), so
+# Streamlit adds it to the sidebar automatically. It is not listed here, to
+# avoid showing the same page twice.
 
 
 # All features run against the signed-in account's own database.
