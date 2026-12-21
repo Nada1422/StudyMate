@@ -84,9 +84,7 @@ def init_db():
         """)
 
 
-# =========================
-# SUBJECT MANAGEMENT
-# =========================
+
 
         conn.execute("""
             CREATE TABLE IF NOT EXISTS planner_tasks (
@@ -110,7 +108,9 @@ def init_db():
                     ON DELETE CASCADE
             )
         """)
-
+# =========================
+# SUBJECT MANAGEMENT
+# =========================
 def add_subject(code, name):
     code = code.strip().upper()
     name = name.strip()
