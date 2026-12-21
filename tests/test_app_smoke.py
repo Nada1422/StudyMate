@@ -6,7 +6,6 @@ other members are tested automatically.
 """
 from pathlib import Path
 
-import pytest
 from streamlit.testing.v1 import AppTest
 
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
@@ -49,7 +48,7 @@ def test_every_page_opens_after_sign_in(monkeypatch, tmp_path):
 
     [menu] = [w for w in at.selectbox if w.label == "Navigation"]
     pages = list(menu.options)
-    assert "Home" in pages and "Study Planner" in pages
+    assert "Analytics" in pages and "Study Planner" in pages
 
     for page in pages:
         at = navigate(at, page)
@@ -58,10 +57,6 @@ def test_every_page_opens_after_sign_in(monkeypatch, tmp_path):
 
 def test_logging_a_study_session_updates_analytics(monkeypatch, tmp_path):
     at = sign_in_new_user(monkeypatch, tmp_path)
-
-    [menu] = [w for w in at.selectbox if w.label == "Navigation"]
-    if "Analytics" not in menu.options:
-        pytest.skip("The Analytics page is not merged into this branch yet.")
 
     at = navigate(at, "Subject Management")
     [code] = [w for w in at.text_input if w.label == "Subject Code"]
