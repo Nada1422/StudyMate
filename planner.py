@@ -1,4 +1,5 @@
 import streamlit as st
+from datetime import date
 import database as db
 
 
@@ -36,6 +37,16 @@ def create_schedule(tasks, available_hours):
     return schedule
 
 
+def reschedule_task(task, new_date, available_hours):
+    if available_hours < task["hours"]:
+        return None
+
+    return {
+        "name": task["name"],
+        "subject": task["subject"],
+        "date": str(new_date),
+        "hours": task["hours"]
+    }
 def filter_schedule_by_subject(schedule, selected_subject):
     if selected_subject == "All Subjects":
         return schedule
@@ -52,6 +63,9 @@ def show():
 
     if "generated_schedule" not in st.session_state:
         st.session_state.generated_schedule = []
+
+    if "rescheduled_sessions" not in st.session_state:
+        st.session_state.rescheduled_sessions = []
 
     st.subheader("Add New Task")
 
@@ -144,5 +158,58 @@ def show():
                 use_container_width=True
             )
 
+        st.divider()
+
+        st.subheader("🔄 Reschedule a Missed Task")
+
+        selected_index = st.selectbox(
+            "Select the missed task",
+            range(len(st.session_state.planner_tasks)),
+            format_func=lambda i: st.session_state.planner_tasks[i]["name"]
+        )
+
+        new_date = st.date_input(
+            "Choose a New Study Date",
+            min_value=date.today()
+        )
+
+        reschedule_hours = st.number_input(
+            "Available Hours on New Date",
+            min_value=0.5,
+            value=2.0,
+            step=0.5,
+            key="reschedule_hours"
+        )
+
+        if st.button("Reschedule Task"):
+            selected_task = st.session_state.planner_tasks[selected_index]
+
+            new_session = reschedule_task(
+                selected_task,
+                new_date,
+                reschedule_hours
+            )
+
+            if new_session:
+                st.session_state.rescheduled_sessions.append(
+                    new_session
+                )
+
+                st.success("Task rescheduled successfully!")
+            else:
+                st.warning(
+                    "Available hours are not enough for this task."
+                )
+
     else:
         st.info("No tasks added yet.")
+
+    if st.session_state.rescheduled_sessions:
+        st.divider()
+
+        st.subheader("Your Rescheduled Sessions")
+
+        st.dataframe(
+            st.session_state.rescheduled_sessions,
+            use_container_width=True
+        )
