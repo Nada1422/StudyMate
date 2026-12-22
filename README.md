@@ -10,6 +10,7 @@ study hours and monitor their academic progress with interactive charts.
 |---|---|
 | Registration and sign in (each account has its own private data) | `auth.py`, `auth_ui.py` |
 | Subjects and tasks (add / edit / delete, due date, priority, status) | `subject_management.py`, `task_management.py` |
+| Home dashboard (task summary, deadlines, weekly hours, study streak) | `dashboard.py`, `dashboard_page.py` |
 | Study planner (schedule ordered by priority) | `planner.py` |
 | Progress, study hours, weekly hours and consistency, Plotly charts | `progress_tracker.py`, `analytics.py`, `charts.py`, `analytics_page.py` |
 | SQLite database and deadline notifications | `database.py`, `notifications.py` |
@@ -51,7 +52,7 @@ sidebar. Each page is a `show()` function in its own file, listed in the
 
 ```python
 PAGES = {
-    "Home": show_home,
+    "Home": dashboard_page.show,
     "Subject Management": subject_management.show,
     "Task Management": task_management.show,
     "Study Planner": planner.show,
