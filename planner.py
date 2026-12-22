@@ -1,3 +1,4 @@
+
 import streamlit as st
 from datetime import date
 import database as db
@@ -47,6 +48,8 @@ def reschedule_task(task, new_date, available_hours):
         "date": str(new_date),
         "hours": task["hours"]
     }
+
+
 def filter_schedule_by_subject(schedule, selected_subject):
     if selected_subject == "All Subjects":
         return schedule
@@ -59,23 +62,26 @@ def filter_schedule_by_subject(schedule, selected_subject):
 
 def show():
     st.header("📚 Study Planner")
-    st.write("Organize your study tasks and create your daily schedule.")
+
+    st.write(
+        "Organize your study tasks and create your daily schedule."
+    )
 
     if "generated_schedule" not in st.session_state:
         st.session_state.generated_schedule = []
 
-    if "rescheduled_sessions" not in st.session_state:
-        st.session_state.rescheduled_sessions = []
-
+    # Add New Task
     st.subheader("Add New Task")
 
     with st.form("planner_form"):
         name = st.text_input("Task Name")
         subject = st.text_input("Subject")
+
         priority = st.selectbox(
             "Priority",
             ["High", "Medium", "Low"]
         )
+
         hours = st.number_input(
             "Required Study Hours",
             min_value=0.5,
@@ -86,6 +92,7 @@ def show():
 
         if submitted:
             if name.strip() and subject.strip():
+
                 success, message = db.add_planner_task(
                     name.strip(),
                     subject.strip(),
@@ -96,17 +103,23 @@ def show():
                 if success:
                     st.success(message)
                     st.session_state.generated_schedule = []
+
                 else:
                     st.error(message)
+
             else:
-                st.error("Please enter task name and subject.")
+                st.error(
+                    "Please enter task name and subject."
+                )
 
     st.divider()
     st.subheader("Your Tasks")
 
+    # Load tasks from SQLite
     planner_tasks = db.get_planner_tasks()
 
     if planner_tasks:
+
         st.dataframe(
             planner_tasks,
             use_container_width=True
@@ -119,13 +132,18 @@ def show():
             step=0.5
         )
 
+        # Generate Schedule
         if st.button("Generate Study Schedule"):
-            st.session_state.generated_schedule = create_schedule(
-                planner_tasks,
-                available_hours
+
+            st.session_state.generated_schedule = (
+                create_schedule(
+                    planner_tasks,
+                    available_hours
+                )
             )
 
         if st.session_state.generated_schedule:
+
             st.divider()
             st.subheader("Your Study Schedule")
 
@@ -134,6 +152,7 @@ def show():
                 use_container_width=True
             )
 
+            # Subject Filtering
             st.subheader("Filter Schedule by Subject")
 
             subjects = sorted(set(
@@ -160,12 +179,13 @@ def show():
 
         st.divider()
 
+        # Reschedule a Missed Task
         st.subheader("🔄 Reschedule a Missed Task")
 
         selected_index = st.selectbox(
             "Select the missed task",
-            range(len(st.session_state.planner_tasks)),
-            format_func=lambda i: st.session_state.planner_tasks[i]["name"]
+            range(len(planner_tasks)),
+            format_func=lambda i: planner_tasks[i]["name"]
         )
 
         new_date = st.date_input(
@@ -182,7 +202,8 @@ def show():
         )
 
         if st.button("Reschedule Task"):
-            selected_task = st.session_state.planner_tasks[selected_index]
+
+            selected_task = planner_tasks[selected_index]
 
             new_session = reschedule_task(
                 selected_task,
@@ -191,11 +212,21 @@ def show():
             )
 
             if new_session:
-                st.session_state.rescheduled_sessions.append(
-                    new_session
+
+                success, message = db.add_rescheduled_session(
+                    selected_task["id"],
+                    new_session["date"],
+                    new_session["hours"]
                 )
 
-                st.success("Task rescheduled successfully!")
+                if success:
+                    st.success(
+                        "Task rescheduled successfully!"
+                    )
+
+                else:
+                    st.error(message)
+
             else:
                 st.warning(
                     "Available hours are not enough for this task."
@@ -204,12 +235,25 @@ def show():
     else:
         st.info("No tasks added yet.")
 
-    if st.session_state.rescheduled_sessions:
-        st.divider()
+    # Load rescheduled sessions from SQLite
+    rescheduled_sessions = db.get_rescheduled_sessions()
 
+    if rescheduled_sessions:
+
+        st.divider()
         st.subheader("Your Rescheduled Sessions")
 
+        displayed_sessions = [
+            {
+                "name": session["name"],
+                "subject": session["subject"],
+                "date": session["date"],
+                "hours": session["hours"]
+            }
+            for session in rescheduled_sessions
+        ]
+
         st.dataframe(
-            st.session_state.rescheduled_sessions,
+            displayed_sessions,
             use_container_width=True
         )
