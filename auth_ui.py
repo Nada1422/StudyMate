@@ -38,7 +38,7 @@ def show_auth():
 
 def show_account_sidebar(user):
     st.sidebar.write(f"Signed in as {user['name']}")
-    if st.sidebar.button("Sign Out", key="signout"):
+    if st.sidebar.button("Log Out", key="signout"):
         # Also remove planner tasks and any user-specific widget state.
         st.session_state.clear()
         st.rerun()

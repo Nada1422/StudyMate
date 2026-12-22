@@ -27,7 +27,7 @@ from charts import (
 
 
 def _log_session_form():
-    st.subheader("➕ Log a study session")
+    st.subheader("➕ Log a study session for a subject")
 
     subjects = get_subjects()
     if not subjects:
