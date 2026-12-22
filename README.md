@@ -1,82 +1,182 @@
+
 # 📚 StudyMate
 
-A smart study planner built with Python and Streamlit. It helps students
-organize their study schedules, manage subjects and deadlines, track their
-study hours and monitor their academic progress with interactive charts.
+StudyMate is a smart study planner built with Python and Streamlit. It helps university students organize their study schedules, manage subjects and tasks, track deadlines, record study hours, and monitor their academic progress through interactive charts.
+
+## 🌐 Live Application
+
+**[Launch StudyMate](https://studymate-nu.streamlit.app/)**
+
+The application is hosted on Streamlit Community Cloud.
+
+## Live Deployment
+
+StudyMate is deployed on Streamlit Community Cloud.
+
+[Launch StudyMate](https://studymate-nu.streamlit.app/)
+
+## Project Documentation
+
+- [Software Requirements Specification](StudyMate_SRS.docx)
+- [Technical Documentation](StudyMate_Technical_Documentation.pdf)
+- [System Design and Modeling Diagrams](docs/)
+
+## Testing
+
+The project includes unit and integration tests.
+All 95 tests passed during local testing.
+Automated testing is configured using GitHub Actions.
 
 ## Features
 
-| Area | Files |
+| Feature | Description |
 |---|---|
-| Registration and sign in (each account has its own private data) | `auth.py`, `auth_ui.py` |
-| Subjects and tasks (add / edit / delete, due date, priority, status) | `subject_management.py`, `task_management.py` |
-| Home dashboard (task summary, deadlines, weekly hours, study streak) | `dashboard.py`, `dashboard_page.py` |
-| Study planner (schedule ordered by priority) | `planner.py` |
-| Progress, study hours, weekly hours and consistency, Plotly charts | `progress_tracker.py`, `analytics.py`, `charts.py`, `analytics_page.py` |
-| SQLite database and deadline notifications | `database.py`, `notifications.py` |
-| Streamlit interface and page navigation | `app.py` |
-| Tests | `tests/` |
+| Authentication | User registration, sign-in, and separate user data |
+| Subject Management | Add, edit, and delete subjects |
+| Task Management | Manage tasks, deadlines, priorities, and completion status |
+| Dashboard | Task summaries, upcoming deadlines, weekly hours, and study streaks |
+| Study Planner | Generate study schedules based on task priorities and available hours |
+| Subject Filtering | Filter generated study schedules by subject |
+| Task Rescheduling | Reschedule missed study tasks and save sessions |
+| Deadline Notifications | Display reminders for approaching deadlines |
+| Performance Analytics | Track study hours, progress, and weekly performance |
+| CSV Export | Export study tasks into CSV files |
+| Database | Store and retrieve application data using SQLite |
 
-## Getting started
+## Technologies Used
 
-1. Install Python 3.12 or newer.
-2. Install the requirements:
+- Python 3.12
+- Streamlit
+- SQLite
+- Pandas
+- Plotly
+- Pytest
+- Git and GitHub
+- GitHub Actions
+- Streamlit Community Cloud
 
-   ```
-   pip install -r requirements.txt
-   ```
+## Getting Started
 
-3. Run the app:
+### 1. Clone the Repository
 
-   ```
-   streamlit run app.py
-   ```
-
-   It opens at http://localhost:8501. Create an account on the **Register**
-   tab, then sign in.
-
-## Running the tests
-
-```
-python -m pytest -q
-```
-
-The same command runs automatically on GitHub for every Pull Request
-to `main`.
-
-## How the interface is organized
-
-`app.py` checks that the user is signed in, then shows the page chosen in the
-sidebar. Each page is a `show()` function in its own file, listed in the
-`PAGES` dictionary:
-
-```python
-PAGES = {
-    "Home": dashboard_page.show,
-    "Subject Management": subject_management.show,
-    "Task Management": task_management.show,
-    "Study Planner": planner.show,
-    "Analytics": analytics_page.show,
-}
+```bash
+git clone https://github.com/Nada1422/StudyMate.git
+cd StudyMate
 ```
 
-To add a new page, write a `show()` function in your own file and add one
-line to `PAGES`. You never need to edit the other pages.
+### 2. Install Dependencies
 
-## Team workflow
+Python 3.12 is recommended.
 
-- Never commit directly to `main`.
-- Every feature lives on its own branch named `feature/<name>`.
-- When a feature is ready, open a Pull Request into `main`.
-- At least one teammate reviews the Pull Request, and the tests must pass
-  before merging.
+```bash
+python -m pip install -r requirements.txt
+```
 
-## Team
+### 3. Run the Application
 
-| Member | Role |
+```bash
+python -m streamlit run app.py
+```
+
+Open http://localhost:8501 in your browser.
+
+Create a new account using the Register tab, then sign in to access the application.
+
+## Project Structure
+
+| File | Purpose |
 |---|---|
-| 1 | Task Management |
-| 2 | Study Planner |
-| 3 | Performance Analytics |
-| 4 | Database and Notifications |
-| 5 | UI, Integration and Testing |
+| `app.py` | Main application and page navigation |
+| `auth.py`, `auth_ui.py` | Authentication and user account management |
+| `subject_management.py` | Subject management |
+| `task_management.py` | Task management |
+| `planner.py` | Study scheduling and rescheduling |
+| `dashboard.py`, `dashboard_page.py` | Student dashboard |
+| `analytics.py`, `analytics_page.py` | Performance analytics |
+| `charts.py` | Interactive charts |
+| `progress_tracker.py` | Academic progress tracking |
+| `notifications.py` | Deadline notifications |
+| `database.py` | SQLite database operations |
+| `tests/` | Automated tests |
+| `docs/` | Project documentation and system modeling |
+
+## System Architecture
+
+StudyMate uses a modular architecture consisting of:
+
+- Presentation layer: Streamlit user interface.
+- Application layer: Python feature modules.
+- Authentication layer: User registration and login.
+- Data layer: SQLite databases with separate user data.
+
+The application uses individual page functions to provide modular navigation and maintainability.
+
+## Software Documentation
+
+Project documentation is available in the [docs directory](docs/), including:
+
+- Software Requirements Specification (SRS)
+- Use Case Diagram
+- Class Diagram
+- Sequence Diagram
+- Activity Diagram
+- State Diagram
+- System Architecture Diagram
+- [Agile Tracking and Scrum Meeting Notes](docs/scrum-meeting-notes.md)
+
+## Automated Testing
+
+The project uses Pytest and Streamlit AppTest for unit and integration testing.
+
+To run the automated test suite:
+
+```bash
+python -m pytest tests/ -v
+```
+
+During local verification, 95 automated tests passed successfully.
+
+Testing covers authentication, database operations, subject management, task management, study planning, analytics, notifications, and CSV export.
+
+## CI/CD and Deployment
+
+GitHub Actions is used to execute automated tests and validate code changes.
+
+The application is deployed on Streamlit Community Cloud from the main branch.
+
+- [GitHub Actions](https://github.com/Nada1422/StudyMate/actions)
+- [Live Application](https://studymate-nu.streamlit.app/)
+
+## Agile Project Management
+
+The project follows an Agile Scrum approach using:
+
+- GitHub Issues
+- GitHub Projects Board
+- Project Backlog
+- Project Milestones
+- Dedicated Feature Branches
+- Pull Requests
+- Scrum Meeting Documentation
+
+## Team Workflow
+
+1. Create an issue for each feature or development task.
+2. Develop features in dedicated branches.
+3. Submit changes through pull requests.
+4. Review the changes and verify automated tests.
+5. Merge completed changes into the main branch.
+
+## Team Members
+
+| Member | Responsibilities |
+|---|---|
+| Nada Ahmed | Task Management, Subject Management, Authentication |
+| Radwa Mohamed | Study Planner and Scheduling |
+| Yasmin Ibrahim | Performance Analytics |
+| Gehad Eid | Database, Notifications, CSV Export |
+| Tallah Khaled | User Interface, Dashboard, Integration Testing |
+
+## Repository
+
+https://github.com/Nada1422/StudyMate
