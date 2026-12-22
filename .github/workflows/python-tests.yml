@@ -31,3 +31,21 @@ jobs:
 
       - name: Run all tests
         run: python -m pytest -q
+  verify-deployment:
+    name: Verify Live Deployment
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check deployed application
+        run: |
+          for attempt in {1..8}; do
+            if response=$(curl -fsSL --max-redirs 5 --max-time 20 "https://studymate-nu.streamlit.app/~/+/_stcore/health") && [ "$response" = "ok" ]; then
+              echo "StudyMate is healthy!"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
