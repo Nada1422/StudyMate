@@ -1,5 +1,6 @@
 import streamlit as st
 from datetime import date
+import database as db
 
 
 def sort_tasks(tasks):
@@ -9,11 +10,10 @@ def sort_tasks(tasks):
         "low": 3
     }
 
-    tasks.sort(
+    return sorted(
+        tasks,
         key=lambda task: priority_order[task["priority"].lower()]
     )
-
-    return tasks
 
 
 def create_schedule(tasks, available_hours):
@@ -47,17 +47,22 @@ def reschedule_task(task, new_date, available_hours):
         "date": str(new_date),
         "hours": task["hours"]
     }
+def filter_schedule_by_subject(schedule, selected_subject):
+    if selected_subject == "All Subjects":
+        return schedule
+
+    return [
+        task for task in schedule
+        if task["subject"] == selected_subject
+    ]
 
 
 def show():
     st.header("📚 Study Planner")
+    st.write("Organize your study tasks and create your daily schedule.")
 
-    st.write(
-        "Organize your study tasks and create your daily schedule."
-    )
-
-    if "planner_tasks" not in st.session_state:
-        st.session_state.planner_tasks = []
+    if "generated_schedule" not in st.session_state:
+        st.session_state.generated_schedule = []
 
     if "rescheduled_sessions" not in st.session_state:
         st.session_state.rescheduled_sessions = []
@@ -67,12 +72,10 @@ def show():
     with st.form("planner_form"):
         name = st.text_input("Task Name")
         subject = st.text_input("Subject")
-
         priority = st.selectbox(
             "Priority",
             ["High", "Medium", "Low"]
         )
-
         hours = st.number_input(
             "Required Study Hours",
             min_value=0.5,
@@ -83,25 +86,29 @@ def show():
 
         if submitted:
             if name.strip() and subject.strip():
-                st.session_state.planner_tasks.append({
-                    "name": name.strip(),
-                    "subject": subject.strip(),
-                    "priority": priority,
-                    "hours": hours
-                })
+                success, message = db.add_planner_task(
+                    name.strip(),
+                    subject.strip(),
+                    priority,
+                    hours
+                )
 
-                st.success("Task added successfully!")
+                if success:
+                    st.success(message)
+                    st.session_state.generated_schedule = []
+                else:
+                    st.error(message)
             else:
                 st.error("Please enter task name and subject.")
 
     st.divider()
-
     st.subheader("Your Tasks")
 
-    if st.session_state.planner_tasks:
+    planner_tasks = db.get_planner_tasks()
 
+    if planner_tasks:
         st.dataframe(
-            st.session_state.planner_tasks,
+            planner_tasks,
             use_container_width=True
         )
 
@@ -113,15 +120,41 @@ def show():
         )
 
         if st.button("Generate Study Schedule"):
-            schedule = create_schedule(
-                st.session_state.planner_tasks.copy(),
+            st.session_state.generated_schedule = create_schedule(
+                planner_tasks,
                 available_hours
             )
 
+        if st.session_state.generated_schedule:
+            st.divider()
             st.subheader("Your Study Schedule")
 
             st.dataframe(
-                schedule,
+                st.session_state.generated_schedule,
+                use_container_width=True
+            )
+
+            st.subheader("Filter Schedule by Subject")
+
+            subjects = sorted(set(
+                task["subject"]
+                for task in st.session_state.generated_schedule
+            ))
+
+            selected_subject = st.selectbox(
+                "Choose a Subject",
+                ["All Subjects"] + subjects
+            )
+
+            filtered_schedule = filter_schedule_by_subject(
+                st.session_state.generated_schedule,
+                selected_subject
+            )
+
+            st.subheader("Filtered Study Schedule")
+
+            st.dataframe(
+                filtered_schedule,
                 use_container_width=True
             )
 
