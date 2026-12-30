@@ -49,7 +49,7 @@ def test_registration_signin_private_pages_and_logout(tmp_path, monkeypatch):
         at = nav(at, page)
         assert not at.exception, f"Error on {page}"
     at.session_state["planner_tasks"] = [{"name": "private task"}]
-    at = click(at, "Sign Out")
+    at = click(at, "Log Out")
     assert not at.exception
     assert not at.sidebar.selectbox
     assert auth.AUTH_SESSION_KEY not in at.session_state
